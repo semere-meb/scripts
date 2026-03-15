@@ -1,0 +1,33 @@
+#!/bin/sh
+
+NOTIFY_ID=5555
+notify=1
+
+case "$1" in
+  up)
+    brightnessctl set +10%
+    ;;
+  down)
+    brightnessctl set 10%-
+    ;;
+  nighton)
+    redshift -P -O 4500
+    notify=0
+    ;;
+  nightoff)
+    redshift -P -O 6500
+    notify=0
+    ;;
+esac
+
+max=$(brightnessctl m)
+curr=$(brightnessctl g)
+perc=$(( curr * 100 / max ))
+
+if [ "$notify" -eq 1 ]; then
+  notify-send "Brightness" \
+    -i display-brightness-symbolic \
+    -h int:value:"$perc" \
+    -r "$NOTIFY_ID" \
+    "Brightness: ${perc}%"
+fi

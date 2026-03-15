@@ -1,0 +1,41 @@
+#!/bin/sh
+
+NOTIFY_ID=4444
+
+case "$1" in
+  up)
+    pamixer --increase 5
+    action=vol
+    ;;
+  down)
+    pamixer --decrease 5
+    action=vol
+    ;;
+  mute)
+    pamixer --toggle-mute
+    action=mute
+    ;;
+esac
+
+if [ "$action" = "mute" ]; then
+  mute=$(pamixer --get-mute)
+  if [ $mute = true ]; then
+    msg="Volume muted"
+    icon=audio-volume-high-symbolic
+  else
+    msg="Volume unmuted"
+    icon=audio-volume-muted-symbolic
+  fi
+
+  notify-send "Volume" \
+    -i $icon \
+    -r "$NOTIFY_ID" \
+    "$msg"
+else
+  vol=$(pamixer --get-volume)
+  notify-send "Volume" \
+    -i audio-volume-high-symbolic \
+    -h int:value:"$vol" \
+    -r "$NOTIFY_ID" \
+    "Volume: ${vol}%"
+fi
